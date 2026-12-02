@@ -178,15 +178,15 @@ content:
 
       - name: award_en
         label: 영문 수상명
-        type: string
+        type: text
         description: >-
-          이 작업으로 받은 상이 있으면 입력하세요. 입력하면 제목/유형/역할과는
+          이 작업으로 받은 상이 있으면 입력하세요. 수상이 여러 개면 한 줄에 하나씩 쓰세요(엔터로 줄바꿈). 영문과 한글의 같은 줄끼리 짝이 돼요. 입력하면 제목/유형/역할과는
           별도로 수상 내역이 한 줄 더 추가돼요. 수상이 없으면 비워두세요 —
           비워두면 빈 줄 없이 자동으로 생략돼요.
 
       - name: award_kr
         label: 한글 수상명
-        type: string
+        type: text
 
       - name: org_en
         label: 영문 기관명
@@ -201,67 +201,58 @@ content:
     label: 저서 (Book)
     type: file
     path: data/book.json
+    format: json
+    list: true
     fields:
-      - name: cover_kr_image
-        label: 한국어판 표지 이미지
-        type: image
-        options:
-          media: works-images
-        description: assets/images/works 폴더에서 기존 이미지를 고르거나 새로 업로드하세요.
-
-      - name: cover_us_image
-        label: 미국판 표지 이미지
-        type: image
-        options:
-          media: works-images
-
-      - name: cover_kr_caption
-        label: 한국어판 표지 캡션
-        type: string
-        description: '예: "한국어판" — 표지 이미지 아래에 표시돼요.'
-
-      - name: cover_us_caption
-        label: 미국판 표지 캡션
-        type: string
-        description: '예: "미국판"'
-
-      - name: title
-        label: 책 제목
+      - name: title_kr
+        label: 한글 제목
         type: string
         required: true
 
-      - name: intro_en
-        label: 영문 책 소개
+      - name: title_en
+        label: 영문 제목
         type: string
-        description: '예: "A Korean Working Mom''s Table Diary" — 출간 정보 앞에 붙어요.'
+        description: 없으면 비워두세요.
 
-      - name: publish_info
+      - name: info
         label: 출간 정보
         type: string
-        description: '예: "미국판 「Still Warm」으로 출간, 2025" — 영문 책 소개 뒤에 " — "로 이어 붙어요.'
+        description: '예: "공저, 2026.12.27 출간"'
 
-      - name: desc_kr
-        label: 한국어 설명
+      - name: desc
+        label: 책 소개
         type: text
-        description: 책 소개 아래에 나오는 한국어 설명 문단이에요.
 
-      - name: kyobo_link
-        label: 교보문고 링크
+      - name: cover_image
+        label: 표지 이미지
+        type: image
+        options:
+          media: works-images
+        description: 없으면 비워두세요. 노란 글자 카드로 대신 표시돼요.
+
+      - name: cover_image_2
+        label: 표지 이미지 2 (선택)
+        type: image
+        options:
+          media: works-images
+        description: 한국어판·미국판처럼 표지가 두 개일 때만 넣으세요.
+
+      - name: link
+        label: 링크 1
         type: string
 
-      - name: kyobo_label
-        label: 교보문고 버튼 이름
+      - name: link_label
+        label: 링크 1 버튼 이름
         type: string
-        description: '예: "교보문고에서 보기"'
+        description: '예: "교보문고에서 보기 · View on Kyobo Book"'
 
-      - name: amazon_link
-        label: Amazon 링크
+      - name: link2
+        label: 링크 2
         type: string
 
-      - name: amazon_label
-        label: Amazon 버튼 이름
+      - name: link2_label
+        label: 링크 2 버튼 이름
         type: string
-        description: '예: "Amazon Kindle에서 보기"'
 
   - name: contact
     label: 연락처 (Contact)
