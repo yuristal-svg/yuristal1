@@ -300,10 +300,9 @@
     cursor:pointer;
     color:var(--ink-soft);
   }
-
   .modal-media{
     width:100%;
-    height:min(55vh, 550px);
+    aspect-ratio:16/10;
     background:var(--paper-dim);
     margin-bottom:28px;
     display:flex;
@@ -313,14 +312,10 @@
     position:relative;
   }
   .modal-media img{
-    display:block;
-    width:auto;
-    height:auto;
-    max-width:100%;
-    max-height:100%;
-    object-fit:contain;
+    width:100%;
+    height:100%;
+    object-fit:cover;
   }
-  
   .modal-media .placeholder{
     font-size:13px;
     color:var(--caption);
@@ -541,74 +536,58 @@
   }
 
   /* book */
-  .book{
+  .book-list{
     display:grid;
-    grid-template-columns:308px 1fr;
-    gap:32px;
+    grid-template-columns:repeat(3, 1fr);
+    gap:40px 32px;
     align-items:start;
   }
+  .book-item{ display:flex; flex-direction:column; min-width:0; }
   .book-covers{
     display:flex;
-    gap:20px;
-    flex-shrink:0;
+    gap:12px;
+    align-items:flex-end;
+    justify-content:center;
+    height:300px;
+    margin-bottom:20px;
   }
   .book-cover{
-    width:140px;
+    height:100%;
+    max-width:100%;
     border:1px solid var(--rule);
     border-radius:2px;
-    position:relative;
     overflow:hidden;
     box-shadow:0 10px 24px rgba(24,24,24,0.08);
-    flex-shrink:0;
+    background:#F5FF8C;
+    min-width:0;
   }
-  .book-cover img{
-    display:block;
-    width:100%;
-    height:auto;
-  }
-  .book-cover-label{
-    margin-top:10px;
-    font-size:11.5px;
-    color:var(--caption);
-    text-align:center;
-    letter-spacing:0.04em;
+  .book-covers.two .book-cover{ height:auto; width:calc(50% - 6px); align-self:flex-end; }
+  .book-cover img{ display:block; width:100%; height:100%; object-fit:contain; }
+  .book-covers.two .book-cover img{ height:auto; }
+  .book-cover.noimg{
+    aspect-ratio:2/3; display:flex; align-items:center; justify-content:center;
+    padding:16px; text-align:center; font-family:'Libre Franklin','Noto Serif KR',serif;
+    font-weight:700; font-size:20px; line-height:1.3; color:#181818;
   }
   .book-title{
     font-family:'Libre Franklin','Noto Serif KR', serif;
-    font-size:22px;
-    margin-bottom:6px;
+    font-size:19px;
+    line-height:1.35;
+    margin-bottom:4px;
   }
-  .book-sub{
-    font-size:13.5px;
-    color:var(--caption);
-    margin-bottom:16px;
-  }
-  .book-desc{
-    font-size:15px;
-    color:var(--ink-soft);
-    max-width:480px;
-  }
+  .book-sub{ font-size:13px; color:var(--caption); margin-bottom:12px; }
+  .book-desc{ font-size:14.5px; color:var(--ink-soft); }
   .book-buy-group{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    gap:10px;
-    margin-top:18px;
+    display:flex; flex-direction:column; align-items:flex-start;
+    gap:8px; margin-top:14px;
   }
   .book-buy{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
+    display:inline-flex; align-items:center; gap:8px;
     font-family:'Libre Franklin','Noto Serif KR', serif;
-    font-size:14.5px;
-    color:var(--ink);
-    border-bottom:1px solid var(--stamp-text);
-    padding-bottom:2px;
+    font-size:14px; color:var(--ink);
+    border-bottom:1px solid var(--stamp-text); padding-bottom:2px;
   }
-  .book-buy .arrow{
-    color:var(--stamp-text);
-    font-family:'Libre Franklin','Noto Sans KR', sans-serif;
-  }
+  .book-buy .arrow{ color:var(--stamp-text); font-family:'Libre Franklin','Noto Sans KR', sans-serif; }
 
   /* contact */
   .contact h2{
@@ -647,11 +626,11 @@
     justify-content:space-between;
   }
 
+  @media (max-width:900px){ .book-list{ grid-template-columns:1fr 1fr; } }
   @media (max-width:560px){
+    .book-list{ grid-template-columns:1fr; }
     section{ padding:64px 0; }
-    .book{ grid-template-columns:1fr; }
-    .book-covers{ gap:14px; }
-    .book-cover{ width:120px; }
+    .book-covers{ height:260px; }
     footer{ flex-direction:column; gap:8px; }
   }
 
@@ -820,15 +799,7 @@
   <!-- BOOK -->
   <section id="book">
     <div class="section-head"><div class="mark"></div><h2>Book <span class="bi">저서</span></h2></div>
-    <div class="book">
-      <div class="book-covers" id="bookCovers"></div>
-      <div>
-        <div class="book-title" id="bookTitle"></div>
-        <div class="book-sub" id="bookSub"></div>
-        <div class="book-desc" id="bookDesc"></div>
-        <div class="book-buy-group" id="bookBuyGroup"></div>
-      </div>
-    </div>
+    <div class="book-list" id="bookList"></div>
   </section>
 
   <!-- CONTACT -->
@@ -871,10 +842,23 @@
   var grid = document.getElementById('workGrid');
   var currentWorkId = null;
 
-  // Main-grid cards use one consistent yellow typographic system.
-  // Titles are read directly from works.json, so new works added in Pages CMS
-  // automatically receive the same card design without editing index.html.
-
+  // simple built-in placeholder designs for works that have no photo yet.
+  // keyed by work id — edit this if you add a new work with no image.
+  //
+  // NOTE: as of this update, the MAIN grid always shows these yellow
+  // typographic cards for every work — even works that have a real
+  // w.image set in works.json. The real image is still used in the
+  // detail modal (see openModal()). This map must have an entry for
+  // every id in works.json, or that card falls back to a blank poster.
+  var PLACEHOLDER = {
+    'father-memory': '<div class="work-thumb thumb-poster"><div class="stack"><span class="en">A FATHER\'S<br>MEMORY</span><span class="kr">아빠의 기억</span></div></div>',
+    'table-diary': '<div class="work-thumb thumb-poster"><div class="stack"><span class="en">A KOREAN WORKING MOM\'S<br>TABLE DIARY</span><span class="kr">워킹맘의 식-탁일기</span></div></div>',
+    'women-chairs': '<div class="work-thumb thumb-wordmark"><div class="rot">WOMEN<br>AND<br>THEIR<br>CHAIRS</div></div>',
+    'self-care-writing': '<div class="work-thumb thumb-notebook"><div class="word">나를 돌보는<br>글쓰기</div></div>',
+    'nakuzak': '<div class="work-thumb thumb-poster"><div class="stack"><span class="en">6 WOMEN<br>CREATORS</span><span class="kr">나크작</span></div></div>',
+    'spy-writing': '<div class="work-thumb thumb-wordmark"><div class="rot">스파이<br>글쓰기</div></div>',
+    'again-my-world': '<div class="work-thumb thumb-wordmark"><div class="rot">다시 만난<br>나의 세계</div></div>'
+  };
 
   function render(){
     grid.innerHTML = '';
@@ -891,26 +875,12 @@
         '<div class="date">' + w.date + '</div>';
       item.appendChild(meta);
 
-      // Main grid thumbnail is ALWAYS the same yellow typographic card.
-      // The text comes directly from works.json, while w.image remains available
-      // for the detail modal. This also works automatically for newly added works.
+      // Main grid thumbnail is ALWAYS the yellow typographic placeholder card —
+      // regardless of whether w.image is set. w.image is intentionally left
+      // untouched in works.json; it's only used in the detail modal below.
       var thumbWrap = document.createElement('div');
-      thumbWrap.className = 'work-thumb thumb-poster';
-
-      var stack = document.createElement('div');
-      stack.className = 'stack';
-
-      var en = document.createElement('span');
-      en.className = 'en';
-      en.textContent = (w.title_en || '').toUpperCase();
-
-      var kr = document.createElement('span');
-      kr.className = 'kr';
-      kr.textContent = w.title_kr || '';
-
-      stack.appendChild(en);
-      stack.appendChild(kr);
-      thumbWrap.appendChild(stack);
+      thumbWrap.innerHTML = PLACEHOLDER[w.id] || '<div class="work-thumb thumb-poster"></div>';
+      thumbWrap = thumbWrap.firstElementChild;
       item.appendChild(thumbWrap);
 
       thumbWrap.addEventListener('click', function(){ openModal(w.id); });
@@ -1052,61 +1022,45 @@
 
   // ---------- Book ----------
   function renderBook(data){
-    var covers = document.getElementById('bookCovers');
-
-    function coverBlock(src, alt, captionKr, captionEnStatic){
-      var wrap = el('div');
-      var coverDiv = el('div', 'book-cover');
-      var img = document.createElement('img');
-      img.src = src || '';
-      img.alt = alt || '';
-      coverDiv.appendChild(img);
-      wrap.appendChild(coverDiv);
-
-      var label = el('div', 'book-cover-label');
-      label.appendChild(document.createTextNode((captionKr || '') + ' '));
-      label.appendChild(el('span', 'bi', captionEnStatic));
-      wrap.appendChild(label);
-      return wrap;
-    }
-
-    covers.appendChild(coverBlock(
-      data.cover_kr_image,
-      (data.title || '') + ', 한국어판 표지',
-      data.cover_kr_caption,
-      'Korean Edition'
-    ));
-    covers.appendChild(coverBlock(
-      data.cover_us_image,
-      (data.title || '') + ', US edition cover',
-      data.cover_us_caption,
-      'US Edition'
-    ));
-
-    document.getElementById('bookTitle').textContent = data.title || '';
-    document.getElementById('bookSub').textContent =
-      (data.intro_en || '') + (data.intro_en && data.publish_info ? ' — ' : '') + (data.publish_info || '');
-    document.getElementById('bookDesc').textContent = data.desc_kr || '';
-
-    var buyGroup = document.getElementById('bookBuyGroup');
-    function buyLink(href, labelKr, labelEnStatic){
-      if (!href) return null;
-      var a = document.createElement('a');
-      a.className = 'book-buy';
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      var span = el('span');
-      span.appendChild(document.createTextNode((labelKr || '') + ' '));
-      span.appendChild(el('span', 'bi', labelEnStatic));
-      a.appendChild(span);
-      a.appendChild(el('span', 'arrow', '→'));
-      return a;
-    }
-    var kyobo = buyLink(data.kyobo_link, data.kyobo_label, 'View on Kyobo Book');
-    if (kyobo) buyGroup.appendChild(kyobo);
-    var amazon = buyLink(data.amazon_link, data.amazon_label, 'View on Amazon Kindle');
-    if (amazon) buyGroup.appendChild(amazon);
+    var list = document.getElementById('bookList');
+    (Array.isArray(data) ? data : []).forEach(function(b){
+      var item = el('div', 'book-item');
+      var imgs = [];
+      if (b.cover_image) imgs.push({src:b.cover_image, alt:(b.title_kr||'') + ' 표지'});
+      if (b.cover_image_2) imgs.push({src:b.cover_image_2, alt:(b.title_kr||'') + ' 표지 2'});
+      var covers = el('div', 'book-covers' + (imgs.length === 2 ? ' two' : ''));
+      if (!imgs.length){
+        covers.appendChild(el('div', 'book-cover noimg', b.title_kr || b.title_en || ''));
+      } else {
+        imgs.forEach(function(im){
+          var c = el('div', 'book-cover');
+          var img = document.createElement('img');
+          img.src = im.src; img.alt = im.alt;
+          c.appendChild(img);
+          covers.appendChild(c);
+        });
+      }
+      item.appendChild(covers);
+      item.appendChild(el('div', 'book-title', b.title_kr || b.title_en || ''));
+      var sub = [b.title_en && b.title_kr ? b.title_en : '', b.info || ''].filter(Boolean).join(' — ');
+      if (sub) item.appendChild(el('div', 'book-sub', sub));
+      if (b.desc) item.appendChild(el('div', 'book-desc', b.desc));
+      var group = el('div', 'book-buy-group');
+      [[b.link, b.link_label],[b.link2, b.link2_label]].forEach(function(p){
+        if (!p[0]) return;
+        var a = document.createElement('a');
+        a.className = 'book-buy'; a.href = p[0]; a.target = '_blank'; a.rel = 'noopener';
+        var parts = (p[1] || '보러 가기').split(' · ');
+        var span = el('span');
+        span.appendChild(document.createTextNode(parts[0] + ' '));
+        if (parts[1]) span.appendChild(el('span', 'bi', parts[1]));
+        a.appendChild(span);
+        a.appendChild(el('span', 'arrow', '→'));
+        group.appendChild(a);
+      });
+      if (group.children.length) item.appendChild(group);
+      list.appendChild(item);
+    });
   }
 
   // ---------- Contact ----------
