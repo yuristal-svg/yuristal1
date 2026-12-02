@@ -7,24 +7,16 @@
     "kind_kr": "참여형 사진·텍스트 아카이브",
     "role_en": "Concept, Curation & Design",
     "role_kr": "기획·큐레이션·디자인",
-    "award_en": "",
-    "award_kr": "",
-    "org_en": "",
-    "org_kr": ""
+    "award_en": "Selected Artist, Photography Now 2027, CICA Museum, Korea /  Selected Artist, Contemporary Art Solo Show Series, Spring 2027, CICA Museum, Korea",
+    "award_kr": "2026 CICA 미술관 국제 사진전 《Photography Now 2027》 작가 선정    2026 CICA 미술관 ,《2027 상반기 현대미술 개인전 시리즈》 작가 선정",
+    "org_en": "CICA Museum"
   },
- 
   {
     "date": "2025",
     "title_en": "Working Mom's Table Diary (Still Warm, U.S.)",
     "title_kr": "워킹맘의 식-탁일기",
     "kind_en": "Book",
-    "kind_kr": "도서",
-    "role_en": "",
-    "role_kr": "",
-    "award_en": "",
-    "award_kr": "",
-    "org_en": "",
-    "org_kr": ""
+    "kind_kr": "도서"
   },
   {
     "date": "2025",
@@ -33,11 +25,7 @@
     "kind_en": "Writing Project",
     "kind_kr": "글쓰기 프로젝트",
     "role_en": "Facilitator",
-    "role_kr": "진행",
-    "award_en": "",
-    "award_kr": "",
-    "org_en": "",
-    "org_kr": ""
+    "role_kr": "진행"
   },
   {
     "date": "2021 –",
@@ -46,11 +34,7 @@
     "kind_en": "Creative Collective",
     "kind_kr": "창작자 모임단",
     "role_en": "Member",
-    "role_kr": "참여",
-    "award_en": "",
-    "award_kr": "",
-    "org_en": "",
-    "org_kr": ""
+    "role_kr": "참여"
   },
   {
     "date": "2024",
@@ -64,5 +48,8 @@
     "award_kr": "우수상",
     "org_en": "Gyeonggi Village Media Achievement Sharing Event · Gyeonggi Content Agency",
     "org_kr": "경기마을미디어 성과공유회 · 경기콘텐츠진흥원"
+  },
+  {
+    "date": "2026"
   }
 ]
